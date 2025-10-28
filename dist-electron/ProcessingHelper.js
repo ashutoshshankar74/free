@@ -30,7 +30,9 @@ class ProcessingHelper {
             return;
         const view = this.appState.getView();
         if (view === "queue") {
-            const screenshotQueue = this.appState.getScreenshotHelper().getScreenshotQueue();
+            const screenshotQueue = this.appState
+                .getScreenshotHelper()
+                .getScreenshotQueue();
             if (screenshotQueue.length === 0) {
                 mainWindow.webContents.send(this.appState.PROCESSING_EVENTS.NO_SCREENSHOTS);
                 return;
@@ -38,17 +40,23 @@ class ProcessingHelper {
             // Check if last screenshot is an audio file
             const allPaths = this.appState.getScreenshotHelper().getScreenshotQueue();
             const lastPath = allPaths[allPaths.length - 1];
-            if (lastPath.endsWith('.mp3') || lastPath.endsWith('.wav')) {
+            if (lastPath.endsWith(".mp3") || lastPath.endsWith(".wav")) {
                 mainWindow.webContents.send(this.appState.PROCESSING_EVENTS.INITIAL_START);
-                this.appState.setView('solutions');
+                this.appState.setView("solutions");
                 try {
                     const audioResult = await this.llmHelper.analyzeAudioFile(lastPath);
                     mainWindow.webContents.send(this.appState.PROCESSING_EVENTS.PROBLEM_EXTRACTED, audioResult);
-                    this.appState.setProblemInfo({ problem_statement: audioResult.text, input_format: {}, output_format: {}, constraints: [], test_cases: [] });
+                    this.appState.setProblemInfo({
+                        problem_statement: audioResult.text,
+                        input_format: {},
+                        output_format: {},
+                        constraints: [],
+                        test_cases: [],
+                    });
                     return;
                 }
                 catch (err) {
-                    console.error('Audio processing error:', err);
+                    console.error("Audio processing error:", err);
                     mainWindow.webContents.send(this.appState.PROCESSING_EVENTS.INITIAL_SOLUTION_ERROR, err.message);
                     return;
                 }
@@ -61,12 +69,19 @@ class ProcessingHelper {
                 const imageResult = await this.llmHelper.analyzeImageFile(lastPath);
                 const problemInfo = {
                     problem_statement: imageResult.text,
-                    input_format: { description: "Generated from screenshot", parameters: [] },
-                    output_format: { description: "Generated from screenshot", type: "string", subtype: "text" },
+                    input_format: {
+                        description: "Generated from screenshot",
+                        parameters: [],
+                    },
+                    output_format: {
+                        description: "Generated from screenshot",
+                        type: "string",
+                        subtype: "text",
+                    },
                     complexity: { time: "N/A", space: "N/A" },
                     test_cases: [],
                     validation_type: "manual",
-                    difficulty: "custom"
+                    difficulty: "custom",
                 };
                 mainWindow.webContents.send(this.appState.PROCESSING_EVENTS.PROBLEM_EXTRACTED, problemInfo);
                 this.appState.setProblemInfo(problemInfo);
@@ -82,7 +97,9 @@ class ProcessingHelper {
         }
         else {
             // Debug mode
-            const extraScreenshotQueue = this.appState.getScreenshotHelper().getExtraScreenshotQueue();
+            const extraScreenshotQueue = this.appState
+                .getScreenshotHelper()
+                .getExtraScreenshotQueue();
             if (extraScreenshotQueue.length === 0) {
                 console.log("No extra screenshots to process");
                 mainWindow.webContents.send(this.appState.PROCESSING_EVENTS.NO_SCREENSHOTS);
@@ -97,10 +114,27 @@ class ProcessingHelper {
                     throw new Error("No problem info available");
                 }
                 // Get current solution from state
-                const currentSolution = await this.llmHelper.generateSolution(problemInfo);
-                const currentCode = currentSolution.solution.code;
+                // New, safer code:
+                // const currentSolution = await this.llmHelper.generateSolution(
+                //   problemInfo
+                // );
+                // let currentCode = "";
+                // if (currentSolution.type === "code") {
+                //   // For coding problems, use the code itself
+                //   currentCode = currentSolution.solution;
+                // } else if (currentSolution.type === "mcq") {
+                //   // For MCQ, use the answer and explanation as the current "response/thought"
+                //   currentCode = `Selected Answer: ${currentSolution.answer}\nReasoning: ${currentSolution.explanation}`;
+                // } else if (currentSolution.type === "numeric") {
+                //   // For numeric, use the answer and explanation
+                //   currentCode = `Final Answer: ${currentSolution.answer}\nCalculation Steps: ${currentSolution.explanation}`;
+                // } else {
+                //   // Fallback for unexpected format or plain text
+                //   currentCode = JSON.stringify(currentSolution, null, 2);
+                // }
+                // console.log("current code is ", currentCode);
                 // Debug the solution using vision model
-                const debugResult = await this.llmHelper.debugSolutionWithImages(problemInfo, currentCode, extraScreenshotQueue);
+                const debugResult = await this.llmHelper.debugSolution(problemInfo);
                 this.appState.setHasDebugged(true);
                 mainWindow.webContents.send(this.appState.PROCESSING_EVENTS.DEBUG_SUCCESS, debugResult);
             }

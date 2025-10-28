@@ -146,6 +146,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
   onSolutionSuccess: (callback: (data: any) => void) => {
     const subscription = (_: any, data: any) => callback(data)
     ipcRenderer.on(PROCESSING_EVENTS.SOLUTION_SUCCESS, subscription)
+    console.log("in preload.tss  inside on solution succeess")
+    
     return () => {
       ipcRenderer.removeListener(
         PROCESSING_EVENTS.SOLUTION_SUCCESS,

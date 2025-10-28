@@ -41,7 +41,10 @@ export class AppState {
     //states for processing the debugging
     DEBUG_START: "debug-start",
     DEBUG_SUCCESS: "debug-success",
-    DEBUG_ERROR: "debug-error"
+    DEBUG_ERROR: "debug-error",
+      SOLUTION_START: "solution-start",
+      SOLUTION_ERROR: "solution-error"
+
   } as const
 
   constructor() {
@@ -90,6 +93,17 @@ export class AppState {
   public getProblemInfo(): any {
     return this.problemInfo
   }
+  // --- store the current generated solution ---
+private currentSolution: any = null;
+
+public getCurrentSolution() {
+  return this.currentSolution;
+}
+
+public setCurrentSolution(solution: any) {
+  this.currentSolution = solution;
+}
+
 
   public setProblemInfo(problemInfo: any): void {
     this.problemInfo = problemInfo
@@ -217,6 +231,7 @@ async function initializeApp() {
   app.dock?.hide() // Hide dock icon (optional)
   app.commandLine.appendSwitch("disable-background-timer-throttling")
 }
+
 
 // Start the application
 initializeApp().catch(console.error)

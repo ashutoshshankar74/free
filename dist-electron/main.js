@@ -30,7 +30,9 @@ class AppState {
         //states for processing the debugging
         DEBUG_START: "debug-start",
         DEBUG_SUCCESS: "debug-success",
-        DEBUG_ERROR: "debug-error"
+        DEBUG_ERROR: "debug-error",
+        SOLUTION_START: "solution-start",
+        SOLUTION_ERROR: "solution-error"
     };
     constructor() {
         // Initialize WindowHelper with this
@@ -67,6 +69,14 @@ class AppState {
     }
     getProblemInfo() {
         return this.problemInfo;
+    }
+    // --- store the current generated solution ---
+    currentSolution = null;
+    getCurrentSolution() {
+        return this.currentSolution;
+    }
+    setCurrentSolution(solution) {
+        this.currentSolution = solution;
     }
     setProblemInfo(problemInfo) {
         this.problemInfo = problemInfo;
